@@ -1,0 +1,100 @@
+# =============================================================================
+# Sample GraphQL operations.
+#
+# Endpoint:   http://localhost:8000/graphql/
+# Auth:       Authorization: Bearer <accessToken>
+# Tenant:     X-Tenant-Slug: <tenantSlug>   (required for tenant-scoped ops)
+#
+# Quick start with cURL:
+#
+#   curl -sX POST http://localhost:8000/graphql/ \
+#     -H "Content-Type: application/json" \
+#     -d '{"query":"mutation{login(email:\"alice@example.com\",password:\"password123\"){accessToken}}"}'
+#
+# =============================================================================
+
+# ---- AUTH -------------------------------------------------------------------
+mutation Signup($email: String!, $password: String!, $fullName: String) {
+  signup(email: $email, password: $password, fullName: $fullName) {
+    accessToken
+    refreshToken
+    user { id email fullName }
+  }
+}
+
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    accessToken
+    refreshToken
+    user { id email fullName }
+  }
+}
+
+mutation Logout {
+  logout { success }
+}
+
+mutation RequestPasswordReset($email: String!) {
+  requestPasswordReset(email: $email) { success }
+}
+
+# ---- USER / TENANTS ---------------------------------------------------------
+query Me {
+  me { id email fullName }
+}
+
+query MyTenants {
+  myTenants { id slug name }
+}
+
+query CurrentTenant {
+  # Requires X-Tenant-Slug header.
+  currentTenant { id slug name }
+}
+
+mutation CreateTenant($slug: String!, $name: String!) {
+  createTenant(slug: $slug, name: $name) { id slug name }
+}
+
+mutation RenameTenant($name: String!) {
+  # Requires X-Tenant-Slug header. Owner-only.
+  renameTenant(name: $name) { id name }
+}
+
+# ---- MEMBERS ----------------------------------------------------------------
+query TenantMembers {
+  # Requires X-Tenant-Slug header.
+  tenantMembers {
+    id
+    role
+    user { id email fullName }
+  }
+}
+
+mutation InviteMember($email: String!, $role: RoleEnum!) {
+  # Requires X-Tenant-Slug header. Admin/owner only.
+  inviteMember(email: $email, role: $role) {
+    id role user { email }
+  }
+}
+
+mutation ChangeMemberRole($membershipId: ID!, $role: RoleEnum!) {
+  # Requires X-Tenant-Slug header. Admin/owner only.
+  changeMemberRole(membershipId: $membershipId, role: $role) { id role }
+}
+
+mutation RemoveMember($membershipId: ID!) {
+  # Requires X-Tenant-Slug header. Admin/owner only.
+  removeMember(membershipId: $membershipId) { success }
+}
+
+# ---- REALTIME (only with ENABLE_REALTIME=true) ------------------------------
+subscription MembershipChanged($tenantSlug: String!) {
+  membershipChanged(tenantSlug: $tenantSlug) {
+    eventType
+    tenantSlug
+    membershipId
+    email
+    role
+  }
+}

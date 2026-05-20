@@ -1,0 +1,48 @@
+# Render.com infrastructure-as-code.
+# Place this file at the repo root and run `render blueprint launch`.
+#
+# This blueprint provisions ONE web service. If you turn realtime on, the
+# same service handles HTTP + WebSocket because we run Daphne (ASGI) — there
+# is no separate worker process needed for Strawberry subscriptions.
+#
+# For Redis-backed channels (required when scaling Daphne horizontally), add
+# a `services:` entry of type `redis` and pass its URL via `REDIS_URL`.
+
+services:
+  - type: web
+    name: multitenant-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: starter
+    healthCheckPath: /health/
+    preDeployCommand: python manage.py migrate --noinput
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DATABASE_URL
+        sync: false           # paste your Supabase Postgres URL here
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false           # e.g. https://your-app.vercel.app
+      - key: AUTH_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      - key: ENABLE_REALTIME
+        value: "false"
+      - key: CHANNEL_LAYER_BACKEND
+        value: memory
+      - key: FRONTEND_URL
+        sync: false

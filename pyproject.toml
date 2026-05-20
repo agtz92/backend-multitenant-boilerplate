@@ -1,0 +1,55 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Multi-tenant boilerplate backend (Django + Strawberry GraphQL)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.0,<6.0",
+    "strawberry-graphql-django>=0.48",
+    "strawberry-graphql[channels]>=0.235",
+    "django-cors-headers>=4.4",
+    "channels>=4.1",
+    "daphne>=4.1",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.4",
+    "psycopg[binary]>=3.2",
+    "dj-database-url>=2.2",
+    "pyjwt[crypto]>=2.9",
+    "requests>=2.32",
+    "gunicorn>=23.0",
+    "whitenoise>=6.7",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "django-stubs>=5.1",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py", "*_test.py"]
+asyncio_mode = "auto"
+addopts = "-ra --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

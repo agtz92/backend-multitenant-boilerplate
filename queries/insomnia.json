@@ -1,0 +1,87 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "boilerplate-multitenant",
+  "resources": [
+    {
+      "_id": "wrk_template",
+      "_type": "workspace",
+      "name": "Multi-tenant Boilerplate (Local)",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_template",
+      "_type": "environment",
+      "parentId": "wrk_template",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8000",
+        "tenant_slug": "acme",
+        "access_token": ""
+      }
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "wrk_template",
+      "name": "Login (alice@acme)",
+      "method": "POST",
+      "url": "{{ base_url }}/graphql/",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"query\":\"mutation($e:String!,$p:String!){login(email:$e,password:$p){accessToken user{email}}}\",\"variables\":{\"e\":\"alice@example.com\",\"p\":\"password123\"}}"
+      }
+    },
+    {
+      "_id": "req_me",
+      "_type": "request",
+      "parentId": "wrk_template",
+      "name": "Me",
+      "method": "POST",
+      "url": "{{ base_url }}/graphql/",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{ access_token }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"query\":\"query{me{id email fullName}}\"}"
+      }
+    },
+    {
+      "_id": "req_current_tenant",
+      "_type": "request",
+      "parentId": "wrk_template",
+      "name": "Current tenant",
+      "method": "POST",
+      "url": "{{ base_url }}/graphql/",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{ access_token }}" },
+        { "name": "X-Tenant-Slug", "value": "{{ tenant_slug }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"query\":\"query{currentTenant{slug name}}\"}"
+      }
+    },
+    {
+      "_id": "req_tenant_members",
+      "_type": "request",
+      "parentId": "wrk_template",
+      "name": "Tenant members",
+      "method": "POST",
+      "url": "{{ base_url }}/graphql/",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{ access_token }}" },
+        { "name": "X-Tenant-Slug", "value": "{{ tenant_slug }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"query\":\"query{tenantMembers{id role user{email}}}\"}"
+      }
+    }
+  ]
+}

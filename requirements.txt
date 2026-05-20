@@ -1,0 +1,17 @@
+# Runtime dependencies. Mirrors `[project.dependencies]` in pyproject.toml.
+# Install with:  pip install -r requirements.txt
+django>=5.0,<6.0
+strawberry-graphql-django>=0.48
+strawberry-graphql[channels]>=0.235
+django-cors-headers>=4.4
+channels>=4.1
+daphne>=4.1
+pydantic>=2.7
+pydantic-settings>=2.4
+psycopg[binary]>=3.2
+dj-database-url>=2.2
+pyjwt[crypto]>=2.9
+requests>=2.32
+gunicorn>=23.0
+whitenoise>=6.7
+python-dotenv>=1.0
